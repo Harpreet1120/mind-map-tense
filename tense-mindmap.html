@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>English Tense — Mind Map</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#050508;
+  --panel:#0c0c12;
+  --panel2:#12121a;
+  --border:#1e1e2e;
+  --cyan:#00e5ff;
+  --cyan2:#00b8d9;
+  --green:#00ff9d;
+  --green2:#00cc7a;
+  --orange:#ff7c2a;
+  --orange2:#ff5500;
+  --white:#f0f0f8;
+  --muted:#6b6b88;
+  --muted2:#44445a;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--white)}
+
+/* ── Top Bar ── */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;
+  background:rgba(5,5,8,0.92);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 20px;gap:16px;z-index:50;
+}
+#topbar .logo{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--white);letter-spacing:2px}
+#topbar .logo span{color:var(--cyan)}
+#topbar .sep{width:1px;height:24px;background:var(--border)}
+.legend{display:flex;gap:12px;align-items:center}
+.leg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.leg-dot{width:8px;height:8px;border-radius:50%}
+.leg-dot.c{background:var(--cyan)}
+.leg-dot.g{background:var(--green)}
+.leg-dot.o{background:var(--orange)}
+.hint{margin-left:auto;font-size:11px;color:var(--muted);font-family:'Space Mono',monospace}
+.zoom-btns{display:flex;gap:4px}
+.zbtn{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--panel2);color:var(--white);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+.zbtn:hover{border-color:var(--cyan);color:var(--cyan)}
+
+/* ── Canvas ── */
+#canvas{position:fixed;top:52px;left:0;right:0;bottom:0;cursor:grab;user-select:none;}
+#canvas.dragging{cursor:grabbing}
+#canvas svg{width:100%;height:100%}
+
+/* ── Node styles ── */
+.node-group{cursor:pointer}
+.node-group:hover .node-rect{filter:brightness(1.3)}
+.node-rect{transition:filter 0.2s,stroke-width 0.15s}
+.node-group.active .node-rect{stroke-width:2.5!important}
+
+/* ── Detail Panel ── */
+#detail{
+  position:fixed;right:-440px;top:52px;bottom:0;width:420px;
+  background:var(--panel);border-left:1px solid var(--border);
+  transition:right 0.35s cubic-bezier(0.4,0,0.2,1);
+  z-index:40;overflow-y:auto;
+}
+#detail.open{right:0}
+#detail-inner{padding:28px 24px 60px}
+#detail-close{
+  position:absolute;top:14px;right:14px;width:32px;height:32px;
+  border-radius:8px;border:1px solid var(--border);background:var(--panel2);
+  color:var(--muted);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;
+}
+#detail-close:hover{border-color:var(--white);color:var(--white)}
+.d-tag{
+  display:inline-block;font-family:'Space Mono',monospace;font-size:9px;
+  letter-spacing:2px;padding:4px 10px;border-radius:4px;margin-bottom:14px;
+  font-weight:700;
+}
+.d-title{font-family:'Space Mono',monospace;font-size:17px;font-weight:700;line-height:1.3;margin-bottom:6px}
+.d-peh{font-size:13px;color:var(--muted);margin-bottom:20px;line-height:1.7;border-left:2px solid var(--muted2);padding-left:12px;font-style:italic}
+.d-section{margin-bottom:18px}
+.d-label{font-size:9px;letter-spacing:2px;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;margin-bottom:8px}
+.d-formula{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:8px;padding:14px 16px;
+  font-family:'Space Mono',monospace;font-size:11px;line-height:2;color:var(--white);
+}
+.d-formula .hi{color:var(--cyan);font-weight:700}
+.d-formula .hi.g{color:var(--green)}
+.d-formula .hi.o{color:var(--orange)}
+.d-examples{display:flex;flex-direction:column;gap:8px}
+.d-ex{
+  background:var(--panel2);border-radius:8px;border:1px solid var(--border);
+  padding:10px 14px;font-size:12.5px;line-height:1.6;color:#c8c8e0;
+  border-left:3px solid var(--muted2);
+}
+.d-imp{
+  border-radius:8px;padding:14px 16px;font-size:12px;line-height:1.8;
+  font-weight:500;
+}
+.d-imp .rule{font-family:'Space Mono',monospace;font-size:10.5px;display:block;margin-top:8px;line-height:1.9}
+.d-imp .wrong{color:#ff6b6b}.d-imp .right{color:var(--green)}
+
+/* ── Minimap ── */
+#minimap{
+  position:fixed;bottom:20px;left:20px;width:160px;height:100px;
+  background:rgba(5,5,8,0.85);border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;z-index:40;
+}
+#minimap canvas{width:100%;height:100%}
+#mm-viewport{position:absolute;border:1px solid var(--cyan);border-radius:2px;pointer-events:none;opacity:0.5}
+
+/* ── Instructions ── */
+#instructions{
+  position:fixed;bottom:20px;right:20px;
+  background:rgba(12,12,18,0.9);border:1px solid var(--border);border-radius:10px;
+  padding:14px 18px;font-size:11px;color:var(--muted);line-height:2;
+  z-index:40;
+}
+#instructions span{color:var(--white);font-weight:500}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div class="logo">TENSE <span>MAP</span></div>
+  <div class="sep"></div>
+  <div class="legend">
+    <div class="leg"><div class="leg-dot c"></div>Present</div>
+    <div class="leg"><div class="leg-dot g"></div>Past</div>
+    <div class="leg"><div class="leg-dot o"></div>Future</div>
+  </div>
+  <div class="sep"></div>
+  <div class="zoom-btns">
+    <button class="zbtn" onclick="zoomBy(0.15)">+</button>
+    <button class="zbtn" onclick="zoomBy(-0.15)">−</button>
+    <button class="zbtn" title="Reset" onclick="resetView()">⌂</button>
+  </div>
+  <div class="hint">CLICK NODE → DETAILS</div>
+</div>
+
+<div id="canvas">
+  <svg id="svg" xmlns="http://www.w3.org/2000/svg"></svg>
+</div>
+
+<div id="detail">
+  <button id="detail-close" onclick="closeDetail()">✕</button>
+  <div id="detail-inner"></div>
+</div>
+
+<div id="minimap"><canvas id="mm-canvas" width="160" height="100"></canvas></div>
+
+<div id="instructions">
+  <span>Drag</span> canvas to pan &nbsp;·&nbsp; <span>Scroll</span> to zoom<br>
+  <span>Click</span> any node for full details
+</div>
+
+<script>
+/* ══════════════════════════════════════════════
+   DATA
+══════════════════════════════════════════════ */
+const NODES = {
+  center: {
+    id:'center', label:'TENSE', type:'root',
+    x:0, y:0, w:180, h:64
+  },
+
+  // PRESENT
+  present: { id:'present', label:'PRESENT', type:'hub', color:'cyan', x:-520, y:-20, w:160, h:52 },
+  p1: {
+    id:'p1', color:'cyan', label:'PRESENT\nINDEFINITE', sub:'Sub + V1(s/es)',
+    tag:'PRESENT TENSE',
+    peh:'Pehchaan: Routine action, habit, ya universal truth. Jo hamesha hota hai.',
+    formulas:['(+)  Sub  +  V1(s/es)  +  Obj','(−)  Sub  +  do/does  +  not  +  V1','(?)  Do/Does  +  Sub  +  V1  + ?'],
+    hiColor:'cyan',
+    examples:['"The sun rises in the east."','"I come here daily."','"PM signs deal." (Newspaper headline)','"Rohit scores a boundary!" (Commentary)'],
+    imp:{label:'⚡ EXAM RULE', text:'Newspaper headlines aur sports commentary mein hamesha Present Indefinite use hota hai — chahe baat past ki ho.\n\nEx: "India wins the World Cup" (headline mein)',wrong:null,right:null},
+    x:-900, y:-280, w:210, h:76
+  },
+  p2: {
+    id:'p2', color:'cyan', label:'PRESENT\nCONTINUOUS', sub:'is/am/are + V1ing',
+    tag:'PRESENT TENSE',
+    peh:'Pehchaan: Kaam abhi is waqt chal raha hai. Right now, at this moment.',
+    formulas:['(+)  Sub  +  is/am/are  +  V1+ing  +  Obj','(−)  Sub  +  is/am/are  +  not  +  V1+ing'],
+    hiColor:'cyan',
+    examples:['"I am studying now."','"She is reading a book."','"They are playing cricket."'],
+    imp:{label:'⛔ CRITICAL RULE', text:'Verbs of perception/feeling mein "ing" kabhi NAHI lagti:\nsee, hear, know, own, like, want, believe, think, have (possess), understand',wrong:'He is owning a car.',right:'He owns a car.'},
+    x:-900, y:-120, w:210, h:76
+  },
+  p3: {
+    id:'p3', color:'cyan', label:'PRESENT\nPERFECT', sub:'has/have + V3',
+    tag:'PRESENT TENSE',
+    peh:'Pehchaan: Kaam abhi-abhi khatam hua hai. Effect abhi bhi present mein hai.',
+    formulas:['(+)  Sub  +  has/have  +  V3  +  Obj','(−)  Sub  +  has/have  +  not  +  V3','Keywords:  just,  already,  yet,  recently,  ever,  never'],
+    hiColor:'cyan',
+    examples:['"He has come to Delhi recently."','"I have just eaten."','"Have you ever visited Agra?"','"She has not finished yet."'],
+    imp:{label:'⛔ CRITICAL RULE', text:'Agar sentence mein past ka time word ho (yesterday, ago, last year, in 1990) → Present Perfect NAHI, Past Indefinite lagega.',wrong:'I have met him yesterday.',right:'I met him yesterday.'},
+    x:-900, y:50, w:210, h:76
+  },
+  p4: {
+    id:'p4', color:'cyan', label:'PRESENT PERFECT\nCONTINUOUS', sub:'have/has + been + V1ing',
+    tag:'PRESENT TENSE',
+    peh:'Pehchaan: Kaam past mein shuru hua aur abhi bhi chal raha hai. Duration important hai.',
+    formulas:['(+)  Sub  +  has/have  +  been  +  V1+ing  +  since/for  +  time','Keywords:  since  (point of time),  for  (duration)'],
+    hiColor:'cyan',
+    examples:['"I have been living in Delhi for 5 years."','"She has been teaching since 2010."','"How long have you been waiting?"'],
+    imp:{label:'📌 NOTE', text:'FOR = duration (for 5 years, for 2 hours, for a week)\nSINCE = point of time (since Monday, since 2010, since morning)',wrong:null,right:null},
+    x:-900, y:220, w:210, h:76
+  },
+
+  // PAST
+  past: { id:'past', label:'PAST', type:'hub', color:'green', x:0, y:340, w:160, h:52 },
+  q1: {
+    id:'q1', color:'green', label:'PAST\nINDEFINITE', sub:'Sub + V2',
+    tag:'PAST TENSE',
+    peh:'Pehchaan: Kaam past mein khatam ho chuka. Definite past time ke saath.',
+    formulas:['(+)  Sub  +  V2  +  Obj','(−)  Sub  +  did  +  not  +  V1  (not V2!)','(?)  Did  +  Sub  +  V1  + ?'],
+    hiColor:'green',
+    examples:['"I saw you but you did not see me."','"She went to market."','"Did he call you?"'],
+    imp:{label:'⚡ EXAM RULE', text:'"It\'s time" / "It\'s high time" ke baad hamesha Subject + V2 aata hai.\nIsi tarah "would rather", "had better" ke baad bhi V2.',wrong:"It's high time you study.",right:"It's high time you studied."},
+    x:-380, y:600, w:210, h:76
+  },
+  q2: {
+    id:'q2', color:'green', label:'PAST\nCONTINUOUS', sub:'was/were + V1ing',
+    tag:'PAST TENSE',
+    peh:'Pehchaan: Past mein koi kaam chal raha tha jab koi doosra kaam hua.',
+    formulas:['(+)  Sub  +  was/were  +  V1+ing  +  Obj','Pattern:  Past Cont.  +  when  +  Past Indef.'],
+    hiColor:'green',
+    examples:['"I was waiting for you."','"She was cooking when I arrived."','"What were you doing at 9 pm?"'],
+    imp:{label:'📌 IMPORTANT', text:'Kalpanik (imaginary/wish) sentences mein hamesha "were" lagta hai, "was" nahi — even for I/he/she/it.',wrong:'I wish I was a bird.',right:'I wish I were a bird.'},
+    x:-100, y:600, w:210, h:76
+  },
+  q3: {
+    id:'q3', color:'green', label:'PAST\nPERFECT', sub:'had + V3',
+    tag:'PAST TENSE',
+    peh:'Pehchaan: Past mein 2 kaam huye. Jo pehle hua = Past Perfect. Jo baad mein hua = Past Indefinite.',
+    formulas:['1st action:  Sub  +  had  +  V3  +  Obj','2nd action:  Sub  +  V2  +  Obj','Keywords:  before,  after,  when,  as soon as'],
+    hiColor:'green',
+    examples:['"The train had left before I reached the station."','"She had finished her work before he came."','"When I arrived, they had already eaten."'],
+    imp:{label:'💡 TRICK', text:'Jis sentence mein 2 past actions ho aur "before/after" use ho — pehle wali action = Past Perfect (had + V3)',wrong:null,right:null},
+    x:180, y:600, w:210, h:76
+  },
+  q4: {
+    id:'q4', color:'green', label:'PAST PERFECT\nCONTINUOUS', sub:'had + been + V1ing',
+    tag:'PAST TENSE',
+    peh:'Pehchaan: Past mein koi kaam ek samay se chal raha tha, phir khatam hua ya koi aur event hua.',
+    formulas:['(+)  Sub  +  had  +  been  +  V1+ing  +  since/for  +  time'],
+    hiColor:'green',
+    examples:['"I had been waiting for you since morning."','"She had been working here for 3 years before she resigned."','"He had been driving for 6 hours when the tyre burst."'],
+    imp:{label:'📌 NOTE', text:'Is tense mein "since" aur "for" dono use hote hain.\nDuration of an activity before another past event.',wrong:null,right:null},
+    x:460, y:600, w:210, h:76
+  },
+
+  // FUTURE
+  future: { id:'future', label:'FUTURE', type:'hub', color:'orange', x:520, y:-20, w:160, h:52 },
+  r1: {
+    id:'r1', color:'orange', label:'FUTURE\nINDEFINITE', sub:'shall/will + V1',
+    tag:'FUTURE TENSE',
+    peh:'Pehchaan: Future mein hone wala aam kaam. Simple future plan.',
+    formulas:['(+)  Sub  +  shall/will  +  V1  +  Obj','Rule:  shall = I / We   |   will = others'],
+    hiColor:'orange',
+    examples:['"I shall meet you tomorrow."','"The train departs at 8 pm tonight." (scheduled)','"She will come soon."'],
+    imp:{label:'📌 NOTE', text:'"Shall" sirf I aur We ke saath use hota hai.\nScheduled/planned actions ke liye bhi Future Indefinite use hota hai.\nEx: "The train departs at 8 pm tonight."',wrong:null,right:null},
+    x:890, y:-280, w:210, h:76
+  },
+  r2: {
+    id:'r2', color:'orange', label:'FUTURE\nCONTINUOUS', sub:'will + be + V1ing',
+    tag:'FUTURE TENSE',
+    peh:'Pehchaan: Future mein kisi specific time par kaam chal raha hoga.',
+    formulas:['(+)  Sub  +  shall/will  +  be  +  V1+ing  +  Obj','Time:  at this time tomorrow,  next week,  by then'],
+    hiColor:'orange',
+    examples:['"We shall be taking the examination next month."','"I will be sleeping at 10 pm tonight."','"This time tomorrow, I will be flying to Mumbai."'],
+    imp:{label:'💡 USE CASE', text:'Jab future mein kisi specific time par kaam ongoing ho, wahan Future Continuous use karo. "At this time tomorrow" aisa keyword = strong signal.',wrong:null,right:null},
+    x:890, y:-120, w:210, h:76
+  },
+  r3: {
+    id:'r3', color:'orange', label:'FUTURE\nPERFECT', sub:'will + have + V3',
+    tag:'FUTURE TENSE',
+    peh:'Pehchaan: Future mein kisi point tak kaam pura ho chuka hoga.',
+    formulas:['(+)  Sub  +  shall/will  +  have  +  V3  +  Obj','Keywords:  by,  by the time,  before + future reference'],
+    hiColor:'orange',
+    examples:['"You will have finished your syllabus by next year."','"By 5 pm, I will have completed my work."','"By the time she comes, I will have cooked dinner."'],
+    imp:{label:'⚡ EXAM RULE', text:'"By the time" combination rule:\nBy the time + Simple Present → Future Perfect in main clause',wrong:'By the time I will reach, the train will have left.',right:'By the time I reach, the train will have left.'},
+    x:890, y:50, w:210, h:76
+  },
+  r4: {
+    id:'r4', color:'orange', label:'FUTURE PERFECT\nCONTINUOUS', sub:'will + have been + V1ing',
+    tag:'FUTURE TENSE',
+    peh:'Pehchaan: Future mein koi kaam nishchit samay se chal raha hoga ek specific time tak.',
+    formulas:['(+)  Sub  +  shall/will  +  have been  +  V1+ing  +  for/from  +  time','⚠ Future mein "since" ki jagah "from" lagta hai'],
+    hiColor:'orange',
+    examples:['"I shall have been living here for 10 years by next month."','"By 2030, he will have been teaching for 25 years."'],
+    imp:{label:'⛔ CRITICAL RULE', text:'Future tense mein "since" ki jagah "from" lagta hai.',wrong:'I will have been working since 5 years.',right:'I will have been working for 5 years by then.'},
+    x:890, y:220, w:210, h:76
+  },
+};
+
+const COLORS = {
+  cyan:  { stroke:'#00e5ff', fill:'#00111a', glow:'rgba(0,229,255,0.15)', text:'#00e5ff', hub:'rgba(0,50,70,0.8)' },
+  green: { stroke:'#00ff9d', fill:'#001a0e', glow:'rgba(0,255,157,0.15)', text:'#00ff9d', hub:'rgba(0,50,30,0.8)' },
+  orange:{ stroke:'#ff7c2a', fill:'#1a0800', glow:'rgba(255,124,42,0.15)', text:'#ff9a5c', hub:'rgba(70,30,0,0.8)' },
+};
+
+/* ══════════════════════════════════════════════
+   LAYOUT EDGES
+══════════════════════════════════════════════ */
+const EDGES = [
+  {from:'center', to:'present'}, {from:'center', to:'past'}, {from:'center', to:'future'},
+  {from:'present', to:'p1'}, {from:'present', to:'p2'}, {from:'present', to:'p3'}, {from:'present', to:'p4'},
+  {from:'past', to:'q1'}, {from:'past', to:'q2'}, {from:'past', to:'q3'}, {from:'past', to:'q4'},
+  {from:'future', to:'r1'}, {from:'future', to:'r2'}, {from:'future', to:'r3'}, {from:'future', to:'r4'},
+];
+
+/* ══════════════════════════════════════════════
+   PAN + ZOOM
+══════════════════════════════════════════════ */
+const canvas = document.getElementById('canvas');
+const svg = document.getElementById('svg');
+let vw, vh, tx=0, ty=0, scale=0.75;
+let dragging=false, lastX=0, lastY=0;
+
+function resize(){
+  vw = canvas.clientWidth; vh = canvas.clientHeight;
+  svg.setAttribute('viewBox',`0 0 ${vw} ${vh}`);
+  tx = vw/2; ty = vh/2;
+  render();
+}
+
+function toScreen(wx,wy){return [wx*scale+tx, wy*scale+ty]}
+function toWorld(sx,sy){return [(sx-tx)/scale, (sy-ty)/scale]}
+
+canvas.addEventListener('mousedown', e=>{if(e.button===0){dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.classList.add('dragging')}});
+window.addEventListener('mousemove', e=>{
+  if(!dragging)return;
+  tx+=e.clientX-lastX; ty+=e.clientY-lastY;
+  lastX=e.clientX; lastY=e.clientY;
+  render();
+});
+window.addEventListener('mouseup',()=>{dragging=false;canvas.classList.remove('dragging')});
+canvas.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const delta = e.deltaY>0?-0.1:0.1;
+  const [wx,wy] = toWorld(e.clientX, e.clientY);
+  scale = Math.max(0.3, Math.min(2.0, scale+delta));
+  tx = e.clientX - wx*scale; ty = e.clientY - wy*scale;
+  render();
+},{passive:false});
+
+// Touch
+let lastTouches=null;
+canvas.addEventListener('touchstart',e=>{lastTouches=e.touches},{passive:true});
+canvas.addEventListener('touchmove',e=>{
+  if(e.touches.length===1){
+    const dx=e.touches[0].clientX-lastTouches[0].clientX;
+    const dy=e.touches[0].clientY-lastTouches[0].clientY;
+    tx+=dx;ty+=dy;
+  }
+  lastTouches=e.touches;
+  render();
+},{passive:true});
+
+function zoomBy(d){ scale=Math.max(0.3,Math.min(2,scale+d)); render(); }
+function resetView(){ scale=0.75; tx=vw/2; ty=vh/2; render(); }
+
+/* ══════════════════════════════════════════════
+   SVG HELPERS
+══════════════════════════════════════════════ */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={}){
+  const e=document.createElementNS(NS,tag);
+  for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);
+  return e;
+}
+function clear(){while(svg.firstChild)svg.removeChild(svg.firstChild)}
+
+/* ══════════════════════════════════════════════
+   RENDER
+══════════════════════════════════════════════ */
+let activeNode = null;
+
+function render(){
+  clear();
+  const defs = el('defs');
+
+  // Grid background
+  const gridId='grid'+Math.random().toString(36).substr(2,5);
+  const pattern = el('pattern',{id:gridId,x:tx%40,y:ty%40,width:40*scale,height:40*scale,patternUnits:'userSpaceOnUse'});
+  const gridLine1 = el('path',{d:'M 40 0 L 0 0 0 40',fill:'none',stroke:'rgba(255,255,255,0.03)',strokeWidth:'0.5'});
+  pattern.appendChild(gridLine1);
+  defs.appendChild(pattern);
+  svg.appendChild(defs);
+  const gridRect = el('rect',{x:0,y:0,width:vw,height:vh,fill:`url(#${gridId})`});
+  svg.appendChild(gridRect);
+
+  // Edges
+  for(const edge of EDGES){
+    const a = NODES[edge.from], b = NODES[edge.to];
+    const [ax,ay] = toScreen(a.x, a.y);
+    const [bx,by] = toScreen(b.x, b.y);
+    const color = b.color ? COLORS[b.color].stroke : '#00e5ff';
+    const path = el('path',{
+      d:`M${ax},${ay} C${(ax+bx)/2},${ay} ${(ax+bx)/2},${by} ${bx},${by}`,
+      fill:'none', stroke: color,
+      'stroke-width': edge.from==='center'? (2*scale).toFixed(1) : (1.2*scale).toFixed(1),
+      'stroke-opacity':'0.35',
+      'stroke-dasharray': b.type==='hub' ? 'none' : `${4*scale},${3*scale}`,
+    });
+    svg.appendChild(path);
+  }
+
+  // Nodes
+  for(const [id, node] of Object.entries(NODES)){
+    const [sx,sy] = toScreen(node.x, node.y);
+    const w = node.w*scale, h = node.h*scale;
+    const x = sx-w/2, y = sy-h/2;
+    const isActive = activeNode===id;
+
+    if(node.type==='root'){
+      drawRootNode(x,y,w,h,isActive);
+    } else if(node.type==='hub'){
+      drawHubNode(x,y,w,h,node,isActive,id);
+    } else {
+      drawLeafNode(x,y,w,h,node,isActive,id);
+    }
+  }
+
+  drawMinimap();
+}
+
+function drawRootNode(x,y,w,h,active){
+  const g = el('g');
+  // Glow
+  const glowRect = el('rect',{x:x-4,y:y-4,width:w+8,height:h+8,rx:(12*scale).toFixed(1),
+    fill:'rgba(0,229,255,0.06)',stroke:'rgba(0,229,255,0.3)','stroke-width':(active?2:1)*scale});
+  // Main
+  const rect = el('rect',{x,y,width:w,height:h,rx:(12*scale).toFixed(1),
+    fill:'#070714',stroke:'#00e5ff','stroke-width':(2.5*scale).toFixed(1)});
+  const text = el('text',{
+    x:x+w/2, y:y+h/2, 'text-anchor':'middle', 'dominant-baseline':'central',
+    fill:'#ffffff','font-family':'Space Mono, monospace',
+    'font-size':(18*scale).toFixed(1),'font-weight':'700','letter-spacing':(3*scale).toFixed(1)
+  });
+  text.textContent='TENSE';
+  g.appendChild(glowRect); g.appendChild(rect); g.appendChild(text);
+  svg.appendChild(g);
+}
+
+function drawHubNode(x,y,w,h,node,active,id){
+  const c = COLORS[node.color];
+  const g = el('g',{style:'cursor:pointer'});
+  const glowRect = el('rect',{x:x-3,y:y-3,width:w+6,height:h+6,rx:(10*scale).toFixed(1),
+    fill:c.glow, stroke:c.stroke,'stroke-width':(active?2:1)*scale, 'stroke-opacity':'0.4'});
+  const rect = el('rect',{x,y,width:w,height:h,rx:(10*scale).toFixed(1),
+    fill:c.fill,stroke:c.stroke,'stroke-width':(1.5*scale).toFixed(1)});
+  const text = el('text',{
+    x:x+w/2, y:y+h/2, 'text-anchor':'middle', 'dominant-baseline':'central',
+    fill:c.text,'font-family':'Space Mono, monospace',
+    'font-size':(13*scale).toFixed(1),'font-weight':'700','letter-spacing':(2*scale).toFixed(1)
+  });
+  text.textContent=node.label;
+  g.appendChild(glowRect); g.appendChild(rect); g.appendChild(text);
+  svg.appendChild(g);
+}
+
+function drawLeafNode(x,y,w,h,node,active,id){
+  const c = COLORS[node.color];
+  const g = el('g',{style:'cursor:pointer'});
+  g.addEventListener('click', e=>{ e.stopPropagation(); showDetail(id); });
+
+  if(active){
+    const glow = el('rect',{x:x-5,y:y-5,width:w+10,height:h+10,rx:(11*scale).toFixed(1),
+      fill:c.glow, stroke:c.stroke,'stroke-width':(1.5*scale).toFixed(1),'stroke-opacity':'0.6'});
+    g.appendChild(glow);
+  }
+
+  const rect = el('rect',{x,y,width:w,height:h,rx:(8*scale).toFixed(1),
+    fill:active? `${c.fill}dd` : c.fill,
+    stroke:c.stroke,'stroke-width':(active?2:1)*scale,'stroke-opacity':'0.7'});
+
+  // Divider line
+  const divY = y + h*0.55;
+  const divLine = el('line',{x1:x+w*0.1,y1:divY,x2:x+w*0.9,y2:divY,
+    stroke:c.stroke,'stroke-width':(0.4*scale).toFixed(1),'stroke-opacity':'0.3'});
+
+  // Label lines
+  const lines = node.label.split('\n');
+  const textEls = lines.map((line,i)=>{
+    const t = el('text',{
+      x:x+w/2, y: y + (h*0.28) + i*(h*0.26),
+      'text-anchor':'middle','dominant-baseline':'central',
+      fill:i===0?'#e8e8f0':c.text,
+      'font-family':'Space Mono, monospace',
+      'font-size':(9.5*scale).toFixed(1),
+      'font-weight': i===0?'400':'700',
+      'letter-spacing':(1*scale).toFixed(1),
+    });
+    t.textContent=line;
+    return t;
+  });
+
+  const subText = el('text',{
+    x:x+w/2, y:y+h*0.83,'text-anchor':'middle','dominant-baseline':'central',
+    fill:c.stroke,'font-family':'DM Sans, sans-serif','font-size':(8*scale).toFixed(1),'opacity':'0.7'
+  });
+  subText.textContent=node.sub;
+
+  g.appendChild(rect); g.appendChild(divLine);
+  textEls.forEach(t=>g.appendChild(t));
+  g.appendChild(subText);
+  svg.appendChild(g);
+}
+
+/* ══════════════════════════════════════════════
+   DETAIL PANEL
+══════════════════════════════════════════════ */
+function showDetail(id){
+  const n = NODES[id];
+  if(!n || !n.peh) return;
+  activeNode = id;
+  render();
+
+  const c = COLORS[n.color];
+  const isG = n.color==='green', isO = n.color==='orange';
+  const hiClass = isG?'g':isO?'o':'';
+
+  let formulaHTML = n.formulas.map(f=>{
+    return f.replace(/Sub|V1\+ing|V1|V2|V3|has\/have|is\/am\/are|was\/were|had|been|shall\/will|have been/g, m=>`<span class="hi ${hiClass}">${m}</span>`);
+  }).join('<br>');
+
+  let impHTML = '';
+  if(n.imp){
+    let body = n.imp.text.replace(/\n/g,'<br>');
+    if(n.imp.wrong) body += `<br><br><span class="rule"><span class="wrong">✗ ${n.imp.wrong}</span></span>`;
+    if(n.imp.right) body += `<span class="rule"><span class="right">✓ ${n.imp.right}</span></span>`;
+    impHTML = `
+      <div class="d-section">
+        <div class="d-label">${n.imp.label}</div>
+        <div class="d-imp" style="background:${c.fill};border:1px solid ${c.stroke}33;color:${c.text}">${body}</div>
+      </div>`;
+  }
+
+  document.getElementById('detail-inner').innerHTML = `
+    <div class="d-tag" style="background:${c.fill};color:${c.text};border:1px solid ${c.stroke}55">${n.tag}</div>
+    <div class="d-title" style="color:${c.text}">${n.label.replace('\n',' ')}</div>
+    <div class="d-peh">${n.peh}</div>
+
+    <div class="d-section">
+      <div class="d-label">Formula</div>
+      <div class="d-formula">${formulaHTML}</div>
+    </div>
+
+    <div class="d-section">
+      <div class="d-label">Examples</div>
+      <div class="d-examples">
+        ${n.examples.map(e=>`<div class="d-ex" style="border-left-color:${c.stroke}55">${e}</div>`).join('')}
+      </div>
+    </div>
+
+    ${impHTML}
+  `;
+
+  document.getElementById('detail').classList.add('open');
+}
+
+function closeDetail(){
+  document.getElementById('detail').classList.remove('open');
+  activeNode = null;
+  render();
+}
+
+/* ══════════════════════════════════════════════
+   MINIMAP
+══════════════════════════════════════════════ */
+function drawMinimap(){
+  const mc = document.getElementById('mm-canvas');
+  const ctx = mc.getContext('2d');
+  const W=160,H=100;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='rgba(5,5,8,0.9)';
+  ctx.fillRect(0,0,W,H);
+
+  // World bounds
+  const wx1=-1100,wy1=-400,wx2=1300,wy2=750;
+  const mscale=Math.min(W/(wx2-wx1),H/(wy2-wy1));
+
+  function mm(wx,wy){
+    return [(wx-wx1)*mscale, (wy-wy1)*mscale];
+  }
+
+  for(const edge of EDGES){
+    const a=NODES[edge.from],b=NODES[edge.to];
+    const [ax,ay]=mm(a.x,a.y); const [bx,by]=mm(b.x,b.y);
+    const col = b.color ? COLORS[b.color].stroke : '#00e5ff';
+    ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by);
+    ctx.strokeStyle=col+'55'; ctx.lineWidth=0.5; ctx.stroke();
+  }
+
+  for(const [id,node] of Object.entries(NODES)){
+    const [mx,my]=mm(node.x,node.y);
+    const col = node.color? COLORS[node.color].stroke : '#00e5ff';
+    ctx.beginPath();
+    ctx.arc(mx,my, node.type==='root'?4:node.type==='hub'?2.5:2, 0, Math.PI*2);
+    ctx.fillStyle=col; ctx.fill();
+  }
+
+  // Viewport rect
+  const [wx0,wy0]=toWorld(0,0); const [wx1b,wy1b]=toWorld(vw,vh);
+  const [vx1,vy1]=mm(wx0,wy0); const [vx2,vy2]=mm(wx1b,wy1b);
+  ctx.strokeStyle='rgba(0,229,255,0.5)'; ctx.lineWidth=1;
+  ctx.strokeRect(Math.min(vx1,vx2),Math.min(vy1,vy2),Math.abs(vx2-vx1),Math.abs(vy2-vy1));
+}
+
+/* ══════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════ */
+window.addEventListener('resize',resize);
+resize();
+</script>
+</body>
+</html>
